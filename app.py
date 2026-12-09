@@ -42,6 +42,22 @@ def chart(x,cols,title,line=False):
 def table(x,name):
     cols=[c for c in ['AÑO','DOCENTE','FACULTAD','CARRERA','SEDE','VINCULACION','AUTOR_COAUTOR','TITULO','CATEGORIA','BASE_INDEXADA','CUARTIL','DOI','LINK_PUBLICACION','ATRIBUCION','COMPONENTE','TOTAL_CAPITULOS','TITULO_LIBRO','ISBN_LIBRO_FUENTE','TIPO_DOCUMENTAL','ESTADO_TOTAL_CAPITULOS','FUENTE_VERIFICACION_CAPITULOS','PESO_BASE','PESO_FINAL'] if c in x]; out=x[cols];st.dataframe(out,use_container_width=True,hide_index=True);st.download_button('Descargar '+name,out.to_csv(index=False,sep=';').encode('utf-8-sig'),name+'.csv',key=name)
 if page=='Resumen':
+    st.subheader('Resumen general de la Universidad por tipo de publicación')
+    st.caption('Publicaciones únicas con afiliación UAE. Respeta los años de visualización; no aplica filtros de facultad, carrera, sede, vinculación ni bibliográficos.')
+    _, institucional = atribuir(d[d.FILIACION.eq('SI')])
+    institucional = institucional[institucional['AÑO'].isin(ys)]
+    resumen = institucional.groupby('CATEGORIA').size().rename('Publicaciones').reset_index().sort_values('Publicaciones',ascending=False)
+    resumen['Porcentaje'] = (100*resumen.Publicaciones/max(1,len(institucional))).round(2)
+    st.metric('Total institucional de publicaciones únicas',len(institucional))
+    if not resumen.empty:
+        fig=px.bar(resumen,x='Publicaciones',y='CATEGORIA',orientation='h',text='Publicaciones',color_discrete_sequence=[GREEN[0]])
+        fig.update_layout(yaxis={'categoryorder':'total ascending'},yaxis_title=None,xaxis_title='Publicaciones únicas')
+        st.plotly_chart(fig,use_container_width=True)
+        st.dataframe(resumen,hide_index=True,use_container_width=True)
+        st.download_button('Descargar resumen institucional',resumen.to_csv(index=False,sep=';').encode('utf-8-sig'),'resumen_institucional.csv')
+        chart(institucional,['AÑO','CATEGORIA'],'Producción institucional por año y tipo')
+    else: st.info('Sin publicaciones en los años seleccionados.')
+    st.subheader('Resumen según filtros seleccionados')
     for col,(label,val) in zip(st.columns(4),[('Publicaciones únicas atribuidas',len(vu)),('Participaciones',len(vp)),('Docentes con producción',vp.CEDULA.nunique()),('Registros fuente filtrados',len(filtr(base)))]):col.metric(label,val)
     chart(v,['AÑO','VINCULACION'],'Producción anual');chart(v,['FACULTAD','CATEGORIA'],'Tipo de publicación por facultad');chart(v,['MES','CATEGORIA'],'Tendencia mensual',True)
 elif page=='Facultades y carreras':
