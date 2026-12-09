@@ -37,12 +37,15 @@ def atribuir(d):
     u['ATRIBUCION']=u.AUTORES_REGISTRADOS.map(lambda x:'Autor declarado único' if x==1 else ('Varios autores: primer registro' if x>1 else 'Solo coautor: primer registro'))
     return p,u
 
-def ponderar(d,factor=.25,proc=False,inter=False):
+def ponderar(d,proc=False,inter=False):
     d=d.copy()
     def peso(r):
         t,b,q=r.TIPO_N,r.BASE_INDEXADA,r.CUARTIL
         if t=='LIBRO':return 1.,'LCL'
-        if t=='CAPITULO' and not(proc and 'SCOPUS' in b):return factor,'LCL'
+        if t=='CAPITULO' and not(proc and 'SCOPUS' in b):
+            n=pd.to_numeric(r.get('TOTAL_CAPITULOS',''),errors='coerce')
+            if pd.notna(n) and n>=1 and float(n).is_integer():return 1./n,'LCL'
+            return 0.,'LCL pendiente'
         if t.startswith('ARTICULO') or (proc and t=='CAPITULO' and 'SCOPUS' in b):
             if q in ['Q1','Q2','Q3','Q4']:return {'Q1':1.,'Q2':.9,'Q3':.8,'Q4':.7}[q],'PPC'
             if b in ['SCOPUS','WEB OF SCIENCE','WOS']:return .6,'PPC'
