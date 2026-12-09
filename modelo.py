@@ -23,6 +23,7 @@ def preparar(d):
             if 'CATALOGO' in b and 'LATINDEX' in b:return 'Artículos Latindex Catálogo'
             if 'DIRECTORIO' in b:return 'Latindex Directorio (revisión)'
             return 'Artículos Bases Regionales'
+        if t=='CAPITULO' and norm(r.get('TIPO_DOCUMENTAL',''))=='CONFERENCE PROCEEDINGS':return 'Conference Proceedings'
         if t=='CAPITULO' and 'SCOPUS' in b:return 'Capítulos Scopus (proceedings por verificar)'
         return {'LIBRO':'Libros','CAPITULO':'Capítulos de libro','PONENCIA':'Ponencias'}.get(t,'Otros')
     d['CATEGORIA']=d.apply(categoria,axis=1)
@@ -42,13 +43,16 @@ def ponderar(d,proc=False,inter=False):
     def peso(r):
         t,b,q=r.TIPO_N,r.BASE_INDEXADA,r.CUARTIL
         if t=='LIBRO':return 1.,'LCL'
-        if t=='CAPITULO' and not(proc and 'SCOPUS' in b):
+        es_acta = t=='CAPITULO' and norm(r.get('TIPO_DOCUMENTAL',''))=='CONFERENCE PROCEEDINGS'
+        if es_acta and 'SCOPUS' not in b: return 0.,'Proceedings: indexación pendiente'
+        if t=='CAPITULO' and not es_acta:
             n=pd.to_numeric(r.get('TOTAL_CAPITULOS',''),errors='coerce')
-            if pd.notna(n) and n>=1 and float(n).is_integer():return 1./n,'LCL'
-            return 0.,'LCL pendiente'
-        if t.startswith('ARTICULO') or (proc and t=='CAPITULO' and 'SCOPUS' in b):
+            if pd.notna(n) and n>=1 and float(n).is_integer():
+                return 1./n,('LCL discrepancia ISBN' if 'DISCREPANTES' in norm(r.get('ESTADO_TOTAL_CAPITULOS','')) else 'LCL')
+            return .10,'LCL estimado (0,10)'
+        if t.startswith('ARTICULO') or es_acta:
             if q in ['Q1','Q2','Q3','Q4']:return {'Q1':1.,'Q2':.9,'Q3':.8,'Q4':.7}[q],'PPC'
-            if b in ['SCOPUS','WEB OF SCIENCE','WOS']:return .6,'PPC'
+            if b in ['SCOPUS','WEB OF SCIENCE','WOS'] or (es_acta and 'SCOPUS' in b):return .6,'PPC'
             if 'LATINDEX' in b and 'CATALOGO' in b:return .2,'PPC'
             if b in ['ERIHPLUS','DOAJ','SCIELO','REDALYC']:return .5,'PPC'
         return 0.,'No ponderado'
