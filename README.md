@@ -1,24 +1,3 @@
-
-# CACES IIPA — Dashboard (Streamlit)
-
-## Ejecutar
-```bash
-python -m venv .venv
-# Windows
-.\.venv\Scripts\activate
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
-```
-
-- Cargue su Excel de publicaciones o deje `Libro2.xlsx` junto a `app.py`.
-- (Opcional) Cargue Excel de personal con columnas: `AÑO, FACULTAD, PTC, PMT`.
-- Defina los **años de cálculo** (3 años) y el **año denominador** (usa PTC + 0.5·PMT).
-- Active **deduplicación por DOI/Título**.
-- Revise KPIs: PPC, PPA, LCL, PPI, IIPA.
-
-## Requisitos de columnas (publicaciones)
-`AÑO, FACULTAD, CARRERA, TIPO, PUBLICACIÓN, REVISTA, FECHA, DOI, URL, CUARTIL, INDEXACIÓN, [opcional] INTERCULTURAL, [opcional] CLASE`
-
-## Clasificación robusta (`CLASE_NORM`)
-Si su Excel ya trae `CLASE_NORM`, se usa directamente; si no, se infiere combinando `CLASE`, `TIPO`, `INDEXACIÓN`, `CUARTIL`.
-Valores estandarizados: `ARTICULO`, `PROCEEDINGS`, `LIBRO`, `CAPITULO`, `PPI`, `ARTE_INT`, `ARTE_NAC`, `OTRO`.
+# Observatorio UAE
+Instalar: `pip install -r requirements.txt`. Ejecutar: `streamlit run app.py`.
+Cargar el CSV desde la barra lateral o copiar reporte_produccion_final.csv junto a app.py. No publicar datos personales en GitHub público. El ZIP no incluye el CSV deliberadamente. El IP es una simulación con pesos heredados, no una validación normativa. Capítulos Scopus no equivalen necesariamente a proceedings. La atribución usa AUTOR declarado y orden original como desempate, no orden bibliográfico. Los filtros de publicaciones únicas se aplican después de atribuir globalmente; las participaciones se cuentan por docente y publicación. Los años de cálculo son independientes de los de visualización.
